@@ -1,0 +1,18 @@
+---
+# Repositories, LFS objects, attachments and avatars. Backed up nightly by
+# the volsync component (PVC_NAME in ks.yaml).
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: forgejo-data
+  labels:
+    kustomize.toolkit.fluxcd.io/prune: disabled
+    app.kubernetes.io/instance: forgejo
+    app.kubernetes.io/name: forgejo
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 100Gi
+  storageClassName: replica-block

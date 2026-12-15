@@ -1,0 +1,18 @@
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres-forgejo
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.6
+  primaryUpdateStrategy: unsupervised
+  bootstrap:
+    initdb:
+      database: forgejo
+      owner: forgejo
+  storage:
+    size: 20Gi
+    storageClass: fast-replica-block
+  monitoring:
+    enablePodMonitor: true

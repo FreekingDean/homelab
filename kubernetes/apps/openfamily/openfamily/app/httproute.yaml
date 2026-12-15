@@ -1,0 +1,43 @@
+---
+# Not on the public allowlist in istio-gateway's private-by-default policy, so
+# only the LAN / VPN can reach it.
+#
+# The API goes straight to the server instead of through the client's nginx:
+# the server trusts exactly one proxy hop, so with nginx in between every
+# request would look like it came from the gateway and the login rate limit
+# would be shared by the whole family.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openfamily
+spec:
+  parentRefs:
+    - kind: ListenerSet
+      name: deangalvin-dev-listener-set
+      namespace: networking
+  hostnames:
+    - openfamily.deangalvin.dev
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api/
+        - path:
+            type: PathPrefix
+            value: /ws
+        - path:
+            type: Exact
+            value: /health
+        - path:
+            type: Exact
+            value: /.well-known/assetlinks.json
+      backendRefs:
+        - name: server
+          port: 3001
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: openfamily-client
+          port: 80

@@ -1,0 +1,139 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/helm.toolkit.fluxcd.io/helmrelease_v2.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: openfamily
+spec:
+  interval: 15m
+  chartRef:
+    kind: OCIRepository
+    name: openfamily
+  maxHistory: 3
+  install:
+    timeout: 10m
+    remediation:
+      retries: 3
+  upgrade:
+    timeout: 10m
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+  uninstall:
+    keepHistory: false
+  values:
+    controllers:
+      server:
+        # The server runs its database migrations on start; one replica keeps
+        # two pods from racing on them.
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/nexaflowfrance/openfamily-server
+              tag: 2.5.0@sha256:0f319fb86ebce1915a1ec687a9a301b4b5aef29d92aaf4b93414059a47c02327
+            env:
+              NODE_ENV: production
+              SERVER_PORT: &serverPort 3001
+              TZ: America/New_York
+              APP_PUBLIC_URL: https://openfamily.deangalvin.dev
+              VAPID_SUBJECT: mailto:admin@openfamily.deangalvin.dev
+              POSTGRES_HOST: postgres-openfamily-rw
+              POSTGRES_PORT: "5432"
+              POSTGRES_DB:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-openfamily-app
+                    key: dbname
+              POSTGRES_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-openfamily-app
+                    key: username
+              POSTGRES_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: postgres-openfamily-app
+                    key: password
+              # Authentik OIDC. The provider's redirect URI is
+              # https://openfamily.deangalvin.dev/api/auth/oidc/callback.
+              # Client id and secret come from openfamily-secret.
+              OIDC_ISSUER_URL: https://authentik.deangalvin.dev/application/o/openfamily/
+              OIDC_PROVIDER_NAME: Authentik
+              OIDC_SCOPES: openid email profile
+              # Sign-in only through Authentik; whoever the Authentik
+              # application lets in gets an account on first login.
+              PASSWORD_LOGIN_ENABLED: "false"
+              REGISTRATION_ENABLED: "false"
+              OIDC_REGISTRATION_ENABLED: "true"
+            envFrom:
+              - secretRef:
+                  name: openfamily-secret
+            probes:
+              liveness: &serverProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *serverPort
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 4
+              readiness: *serverProbe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *serverPort
+                  periodSeconds: 5
+                  failureThreshold: 30
+            resources:
+              requests:
+                cpu: 25m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+      client:
+        replicas: 1
+        containers:
+          app:
+            image:
+              repository: ghcr.io/nexaflowfrance/openfamily-client
+              tag: 2.5.0@sha256:3d800790cdb15745e306accc147679439c583e7a03bf960af5a5b2a7332b7130
+            probes:
+              liveness: &clientProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &clientPort 80
+                  periodSeconds: 20
+                  timeoutSeconds: 5
+              readiness: *clientProbe
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 128Mi
+    service:
+      server:
+        controller: server
+        # The client image's nginx proxies to http://server:3001, so the
+        # service has to be called exactly "server".
+        forceRename: server
+        ports:
+          http:
+            port: *serverPort
+      client:
+        controller: client
+        ports:
+          http:
+            port: *clientPort

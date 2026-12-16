@@ -12,6 +12,10 @@ spec:
   values:
     config:
       repo: "github://FreekingDean/homelab"
+      # flate >= 0.8.1 (konflate >= 0.7.1) discovers both kubernetes/flux and
+      # kubernetes/apps/flux-system as cluster entrypoints from the repo root;
+      # pin the real entrypoint so renders do not fail as multi-cluster.
+      clusterPath: kubernetes/flux
       statusChecks: true
       prComments: true
       publicUrl: "https://{{ .Release.Name }}.deangalvin.dev"

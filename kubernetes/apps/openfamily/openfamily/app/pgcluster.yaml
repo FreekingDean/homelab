@@ -1,0 +1,20 @@
+---
+# Everything OpenFamily keeps (families, calendars, recipes, photos, settings)
+# lives in this database; the server has no data volume of its own.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres-openfamily
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:16.6
+  primaryUpdateStrategy: unsupervised
+  bootstrap:
+    initdb:
+      database: openfamily
+      owner: openfamily
+  storage:
+    size: 10Gi
+    storageClass: fast-replica-block
+  monitoring:
+    enablePodMonitor: true

@@ -15,9 +15,11 @@ spec:
         name: freekingdean
         namespace: flux-system
   install:
+    disableSchemaValidation: true
     remediation:
       retries: 3
   upgrade:
+    disableSchemaValidation: true
     cleanupOnFail: true
     remediation:
       strategy: rollback

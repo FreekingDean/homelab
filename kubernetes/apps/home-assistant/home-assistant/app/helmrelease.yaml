@@ -16,11 +16,13 @@ spec:
         namespace: flux-system
   maxHistory: 3
   install:
+    disableSchemaValidation: true
     timeout: 10m
     createNamespace: true
     remediation:
       retries: 3
   upgrade:
+    disableSchemaValidation: true
     timeout: 10m
     cleanupOnFail: true
     remediation:

@@ -41,7 +41,7 @@ spec:
     stateful: true
     image:
       repository: docker.io/library/ghost
-      tag: 6.82.0
+      tag: 6.84.1
     env:
       OTEL_SERVICE_NAME: arcolog
       database__client: mysql

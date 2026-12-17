@@ -37,7 +37,7 @@ spec:
             name: cloudflare-external
             key: apiKey
       - name: EXTERNAL_DNS_DEFAULT_TARGETS
-        value: "96.234.119.68"
+        value: "173.63.112.32"
     policy: sync
     sources: ["gateway-httproute", "service"]
     txtPrefix: k8s.

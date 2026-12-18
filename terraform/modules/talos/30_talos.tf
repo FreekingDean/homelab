@@ -121,6 +121,21 @@ locals {
     }
   }
   common_patch_yaml = yamlencode(local.common_patch)
+
+  # Lets system-upgrade-controller jobs (kubernetes/apps/system-upgrade) call
+  # the Talos API to run `talosctl upgrade` / `talosctl upgrade-k8s`.
+  # Only valid on control plane machines.
+  control_plane_patch_yaml = yamlencode({
+    machine = {
+      features = {
+        kubernetesTalosAPIAccess = {
+          enabled                     = true
+          allowedRoles                = ["os:admin"]
+          allowedKubernetesNamespaces = ["system-upgrade"]
+        }
+      }
+    }
+  })
 }
 
 data "talos_machine_configuration" "control_plane" {
@@ -141,6 +156,7 @@ resource "talos_machine_configuration_apply" "control_plane" {
   config_patches = [
     local.server_network_patches[count.index],
     local.common_patch_yaml,
+    local.control_plane_patch_yaml,
   ]
 }
 

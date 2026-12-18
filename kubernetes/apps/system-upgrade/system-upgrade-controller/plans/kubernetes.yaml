@@ -1,0 +1,48 @@
+---
+# Rolls Kubernetes to ${KUBERNETES_VERSION} with `talosctl upgrade-k8s`.
+#
+# upgrade-k8s upgrades the whole cluster (control plane components then every
+# kubelet) from a single control plane node. The plan matches every control
+# plane node with concurrency 1; after the first run the rest are no-ops.
+# It's exclusive, so it never overlaps with the Talos plan.
+apiVersion: upgrade.cattle.io/v1
+kind: Plan
+metadata:
+  name: kubernetes
+spec:
+  version: ${KUBERNETES_VERSION}
+  concurrency: 1
+  exclusive: true
+  serviceAccountName: system-upgrade
+  secrets:
+    - name: talos
+      path: /var/run/secrets/talos.dev
+      ignoreUpdates: true
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: Exists
+  tolerations:
+    - operator: Exists
+  prepare:
+    image: ghcr.io/siderolabs/talosctl:${TALOS_VERSION}
+    envs:
+      - name: NODE_IP
+        valueFrom:
+          fieldRef:
+            fieldPath: status.hostIP
+    args:
+      - --nodes=$(NODE_IP)
+      - health
+      - --wait-timeout=20m
+  upgrade:
+    image: ghcr.io/siderolabs/talosctl:${TALOS_VERSION}
+    envs:
+      - name: NODE_IP
+        valueFrom:
+          fieldRef:
+            fieldPath: status.hostIP
+    args:
+      - --nodes=$(NODE_IP)
+      - upgrade-k8s
+      - --to=$(SYSTEM_UPGRADE_PLAN_LATEST_VERSION)

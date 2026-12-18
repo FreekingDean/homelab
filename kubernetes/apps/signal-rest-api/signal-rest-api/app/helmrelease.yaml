@@ -34,11 +34,34 @@ spec:
     defaultPodOptions:
       imagePullSecrets:
         - name: dockerconfig
-    env:
-      MODE: json-rpc
+      securityContext:
+        # The image runs as its own "signal-cli" user; fsGroup makes the PVC writable for it.
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+    # Native signal-cli daemon, which is what Hermes speaks (JSON-RPC on /api/v1/rpc,
+    # SSE on /api/v1/events, health on /api/v1/check). bbernhard/signal-cli-rest-api
+    # exposes a different REST API that Hermes can't use.
+    #
+    # No `-a` on purpose: multi-account mode starts cleanly before any account is
+    # linked, and allows linking over JSON-RPC (startLink/finishLink). Hermes sends
+    # `account` on every request, so it works the same once +18623229904 is linked.
+    # The listener port must stay 8080 and match the Service port: signal-cli
+    # rejects requests whose Host port differs from its listener port.
+    command:
+      - /opt/signal-cli/bin/signal-cli
+      - --config=/var/lib/signal-cli
+      - daemon
+      - --http=0.0.0.0:8080
     image:
-      repository: bbernhard/signal-cli-rest-api
-      tag: latest
+      repository: ghcr.io/asamk/signal-cli
+      tag: 0.14.11
+    persistence:
+      data:
+        # Holds the linked account's keys: treat it like a password.
+        type: persistentVolumeClaim
+        existingClaim: signal-cli-data
+        globalMounts:
+          - path: /var/lib/signal-cli
     ports:
       http: 8080
     ingress:

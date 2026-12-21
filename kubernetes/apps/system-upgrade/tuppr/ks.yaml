@@ -2,15 +2,19 @@
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: cluster-apps-system-upgrade-controller
+  name: cluster-apps-tuppr
   namespace: flux-system
 spec:
-  path: ./kubernetes/apps/system-upgrade/system-upgrade-controller/app
+  path: ./kubernetes/apps/system-upgrade/tuppr/app
   prune: true
-  wait: true
   sourceRef:
     kind: GitRepository
     name: home-kubernetes
+  healthChecks:
+    - apiVersion: helm.toolkit.fluxcd.io/v2
+      kind: HelmRelease
+      name: tuppr
+      namespace: system-upgrade
   interval: 30m
   retryInterval: 1m
   timeout: 5m
@@ -18,12 +22,12 @@ spec:
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
 metadata:
-  name: cluster-apps-system-upgrade-plans
+  name: cluster-apps-tuppr-upgrades
   namespace: flux-system
 spec:
   dependsOn:
-    - name: cluster-apps-system-upgrade-controller
-  path: ./kubernetes/apps/system-upgrade/system-upgrade-controller/plans
+    - name: cluster-apps-tuppr
+  path: ./kubernetes/apps/system-upgrade/tuppr/upgrades
   prune: true
   sourceRef:
     kind: GitRepository

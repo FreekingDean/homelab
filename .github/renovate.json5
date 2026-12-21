@@ -60,17 +60,6 @@
       "versioningTemplate": "redhat"
     },
     {
-      "description": "Process GitHub release asset URLs (e.g. system-upgrade-controller manifests)",
-      "fileMatch": [
-        "kubernetes/.+\\.ya?ml$"
-      ],
-      "matchStrings": [
-        "https://github\\.com/(?<depName>[^/\\s]+/[^/\\s]+)/releases/download/(?<currentValue>v[^/\\s]+)/"
-      ],
-      "datasourceTemplate": "github-releases",
-      "versioningTemplate": "semver"
-    },
-    {
       "description": "Process terraform variable defaults annotated with renovate comments",
       "fileMatch": [
         "terraform/.+\\.tf$"
@@ -90,7 +79,7 @@
       "matchPackagePatterns": ["plex"]
     },
     {
-      "description": "Talos and Kubernetes bumps roll the live cluster via system-upgrade-controller: only automerge patches",
+      "description": "Talos and Kubernetes bumps roll the live cluster via tuppr: only automerge patches",
       "matchPackageNames": ["siderolabs/talos", "kubernetes/kubernetes"],
       "matchUpdateTypes": ["major", "minor"],
       "automerge": false

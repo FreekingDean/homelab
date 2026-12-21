@@ -1,0 +1,15 @@
+---
+# Upgrades Kubernetes to ${KUBERNETES_VERSION} (cluster-settings) via
+# talosctl upgrade-k8s. Never runs at the same time as the TalosUpgrade.
+apiVersion: tuppr.home-operations.com/v1alpha1
+kind: KubernetesUpgrade
+metadata:
+  name: kubernetes
+spec:
+  kubernetes:
+    version: ${KUBERNETES_VERSION}
+  healthChecks:
+    - apiVersion: v1
+      kind: Node
+      expr: status.conditions.filter(c, c.type == "Ready").all(c, c.status == "True")
+      description: all nodes Ready

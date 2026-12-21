@@ -11,11 +11,9 @@ data:
   DEANGALVIN_DEV_PRODUCTION_TLS: "deangalvin-dev-production-tls"
   GLIMMERLABS_IO_PRODUCTION_TLS: "glimmerlabs-io-production-tls"
   ARCOLOG_COM_PRODUCTION_TLS: "arcolog-com-production-tls"
-  # Talos / Kubernetes versions rolled out by system-upgrade-controller.
+  # Talos / Kubernetes versions rolled out by tuppr (kubernetes/apps/system-upgrade).
   # Keep in sync with terraform/variables.tf (Renovate bumps both in one PR).
   # renovate: datasource=github-releases depName=siderolabs/talos
   TALOS_VERSION: "v1.14.8"
   # renovate: datasource=github-releases depName=kubernetes/kubernetes
   KUBERNETES_VERSION: "v1.38.0"
-  # Image factory schematic; must match talos_build_id in terraform/modules/talos/10_host.tf
-  TALOS_SCHEMATIC_ID: "ce4c980550dd2ab1b17bbf2b08801c7eb59418eafe8f279833297925d67c7515"

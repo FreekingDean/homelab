@@ -1,0 +1,19 @@
+---
+# Rolls Talos to ${TALOS_VERSION} (cluster-settings) one node at a time.
+# tuppr keeps each node's factory schematic, drains via talosctl, and waits
+# for the node + etcd to be healthy before moving on.
+apiVersion: tuppr.home-operations.com/v1alpha1
+kind: TalosUpgrade
+metadata:
+  name: cluster
+spec:
+  talos:
+    version: ${TALOS_VERSION}
+  policy:
+    # Avoid Multi-Attach errors on ceph-csi RBD volumes after a fast reboot.
+    waitForVolumeDetach: true
+  healthChecks:
+    - apiVersion: v1
+      kind: Node
+      expr: status.conditions.filter(c, c.type == "Ready").all(c, c.status == "True")
+      description: all nodes Ready

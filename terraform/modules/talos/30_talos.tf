@@ -72,6 +72,15 @@ locals {
 
   common_patch = {
     machine = {
+      # Lets tuppr (kubernetes/apps/system-upgrade) drive Talos and Kubernetes
+      # upgrades over the Talos API. Needed on every node.
+      features = {
+        kubernetesTalosAPIAccess = {
+          enabled                     = true
+          allowedRoles                = ["os:admin"]
+          allowedKubernetesNamespaces = ["system-upgrade"]
+        }
+      }
       kubelet = {
         extraArgs = {
           "feature-gates" = "EnvFiles=true"

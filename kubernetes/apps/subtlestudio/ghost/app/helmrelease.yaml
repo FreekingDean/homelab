@@ -41,7 +41,7 @@ spec:
     stateful: true
     image:
       repository: docker.io/library/ghost
-      tag: 6.85.0
+      tag: 6.85.1
     env:
       OTEL_SERVICE_NAME: subtlestudio
       database__client: mysql

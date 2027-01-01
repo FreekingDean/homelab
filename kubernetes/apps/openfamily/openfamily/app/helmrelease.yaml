@@ -34,7 +34,7 @@ spec:
           app:
             image:
               repository: ghcr.io/nexaflowfrance/openfamily-server
-              tag: 2.6.0@sha256:82cdc7e774c2b70291d5be80c19a5abaab01b116dc0015485bc442f9a9a6faa3
+              tag: 2.7.0@sha256:c8c2bb3fbcf7ddbf86fcd4f4b65b0f6d049bd2419f2249d47cbdfe85afb04f1d
             env:
               NODE_ENV: production
               SERVER_PORT: &serverPort 3001

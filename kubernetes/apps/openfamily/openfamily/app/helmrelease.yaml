@@ -105,7 +105,7 @@ spec:
           app:
             image:
               repository: ghcr.io/nexaflowfrance/openfamily-client
-              tag: 2.6.0@sha256:763945cb8629c9b1126cbe429f4e15fc265c941477541ccd7107def061931fcd
+              tag: 2.7.0@sha256:e3d1d1f744295d4b6036c8241f463e4cef9a8656aa7c92fa6e69354370499de3
             probes:
               liveness: &clientProbe
                 enabled: true
